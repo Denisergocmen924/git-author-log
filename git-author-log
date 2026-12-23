@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# git-author-log: like "git log --since/--until", but it filters by AUTHOR date.
+set -eo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: git author-log [--since=<date>] [--until=<date>] [--all] [<branch>] [<git log options>]
+
+Examples:
+  git author-log --since="2026-12-01 00:00"
+  git author-log --since="2 weeks ago" --until="yesterday" --oneline
+  git author-log --since="1 month ago" main --stat
+EOF
+}
+
+die() { echo "git-author-log: $1" >&2; exit 1; }
+
+# Git changes the date text to a Unix timestamp for us.
+# Example: --since="2 weeks ago" becomes --max-age=1765000000
+to_timestamp() {
+  local result
+  result=$(git rev-parse --since="$1")
+  echo "${result#--max-age=}"
+}
+
+since=""
+until=""
+scan=()      # where to look for commits (branches or --all)
+display=()   # options for the final git log
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h) usage; exit 0 ;;
+    --since=?*) since=$(to_timestamp "${1#*=}") ;;
+    --until=?*) until=$(to_timestamp "${1#*=}") ;;
+    --since|--until|--since=|--until=) die "use this form: --since=<date> or --until=<date>" ;;
+    --all) scan+=("$1") ;;
+    --) die "file paths are not supported" ;;
+    -*) display+=("$1") ;;
+    *) scan+=("$1") ;;
+  esac
+  shift
+done
+
+[ ${#scan[@]} -gt 0 ] || scan=(HEAD)
+
+# Step 1: read ALL commits and keep the hashes with a matching author date.
+# %at = author date as a Unix timestamp, %H = full commit hash
+hashes=$(git log --format='%at %H' "${scan[@]}" -- |
+  awk -v since="$since" -v until="$until" '
+    (since == "" || $1 >= since + 0) && (until == "" || $1 <= until + 0) { print $2 }
+  ')
+
+# With no hashes, git log would show HEAD, so stop here.
+[ -n "$hashes" ] || exit 0
+
+# Step 2: give the hashes back to git log, so its normal options still work.
+# --no-walk means: show only these commits, not their parents.
+git log --no-walk=unsorted --stdin "${display[@]}" <<< "$hashes"
