@@ -51,11 +51,19 @@ $ git log --since="2026-12-20 00:00" --format="%s | author: %as | committer: %cs
 Old work, new commit | author: 2026-12-01 | committer: 2026-12-22
 ```
 
+I asked Git two questions in my test repo. Both answers are wrong. The work from 1 December is in the list after 20 December, but it is not in the list before 2 December:
+
+![Terminal: git log --since="2026-12-20 00:00" lists the work from 1 December, and git log --until="2026-12-02 00:00" prints nothing. Both answers are wrong because git log uses the committer date.](docs/images/problem.png)
+
 The work is from 1 December, but Git still shows it. With my command, the result is empty:
 
 ```console
 $ git author-log --since="2026-12-20 00:00"
 ```
+
+I asked my command the same two questions. Now both answers are right:
+
+![Terminal: git author-log --since="2026-12-20 00:00" prints nothing, and git author-log --until="2026-12-02 00:00" lists the work from 1 December. Both answers are right because git author-log uses the author date.](docs/images/solution.png)
 
 ## How it works
 
