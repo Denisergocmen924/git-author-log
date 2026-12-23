@@ -60,5 +60,17 @@ check "--all looks at every branch" "E D" "$(messages --since='2026-12-18 00:00'
 if git author-log --since 2>/dev/null; then code=0; else code=$?; fi
 check "--since without a date gives an error" "1" "$code"
 
+# Options with the value in the next argument, like "-n 1".
+# F comes after the tests above, so their results do not change.
+GIT_AUTHOR_NAME=Scott commit  F  2026-12-23  2026-12-23
+check "-n 1 shows only 1 commit" "F" "$(messages -n 1)"
+check "-n1 still works" "F" "$(messages -n1)"
+check "--author with a separate value works" "F" "$(messages --author Scott)"
+check "--format with a separate value works" "F D" \
+  "$(git author-log --since='2026-12-18 00:00' --format %s | paste -sd ' ' -)"
+
+if git author-log -n 2>/dev/null; then code=0; else code=$?; fi
+check "-n without a value gives an error" "1" "$code"
+
 [ "$failed" -eq 0 ] && echo "All tests passed."
 exit "$failed"

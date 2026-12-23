@@ -107,6 +107,7 @@ The most important test is commit `C`. It has an old author date but a new commi
 - **Wrong dates give no error.** Git reads a word like `banana` as "now".
 - **The order is the normal `git log` order.** Commits are not sorted by author date.
 - **No `--graph` and no file paths.** `--graph` does not work together with `--no-walk`.
+- **A value after a space works only for some options.** These options can take their value as the next argument: `-n`, `-S`, `-G`, `--max-count`, `--skip`, `--author`, `--committer`, `--grep`, `--format`, `--date` and `--diff-filter`. For other options, write the value without a space, for example `--encoding=UTF-8`.
 
 ## What I learned
 
@@ -115,3 +116,7 @@ The most important test is commit `C`. It has an old author date but a new commi
 - How to look inside a commit object with `git cat-file`
 - How to add my own command to Git
 - How to test date problems with `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE`
+
+## License
+
+MIT. See [LICENSE](LICENSE).

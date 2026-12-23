@@ -36,6 +36,15 @@ while [ $# -gt 0 ]; do
     --since|--until|--since=|--until=) die "use this form: --since=<date> or --until=<date>" ;;
     --all) scan+=("$1") ;;
     --) die "file paths are not supported" ;;
+    # These options can take their value as the next argument ("-n 1", "--author Scott").
+    # Keep the option and its value together, so the value is not read as a branch.
+    -n|-S|-G)
+      [ $# -gt 1 ] || die "$1 needs a value, for example: $1 <value>"
+      display+=("$1" "$2"); shift ;;
+    --max-count|--skip|--author|--committer|--grep|--format|--date|--diff-filter)
+      [ $# -gt 1 ] || die "$1 needs a value, for example: $1 <value>"
+      # git log does not accept "--format %s", only "--format=%s", so use the "=" form.
+      display+=("$1=$2"); shift ;;
     -*) display+=("$1") ;;
     *) scan+=("$1") ;;
   esac
