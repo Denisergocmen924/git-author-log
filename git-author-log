@@ -31,10 +31,11 @@ display=()   # options for the final git log
 while [ $# -gt 0 ]; do
   case "$1" in
     -h) usage; exit 0 ;;
-    --since=?*) since=$(to_timestamp "${1#*=}") ;;
-    --until=?*) until=$(to_timestamp "${1#*=}") ;;
-    --since|--until|--since=|--until=) die "use this form: --since=<date> or --until=<date>" ;;
-    --all) scan+=("$1") ;;
+    --since=?*|--after=?*) since=$(to_timestamp "${1#*=}") ;;
+    --until=?*|--before=?*) until=$(to_timestamp "${1#*=}") ;;
+    --since|--until|--after|--before|--since=|--until=|--after=|--before=)
+      die "use this form: --since=<date> or --until=<date>" ;;
+    --all|--branches|--branches=*|--tags|--tags=*|--remotes|--remotes=*) scan+=("$1") ;;
     --) die "file paths are not supported" ;;
     # These options can take their value as the next argument ("-n 1", "--author Scott").
     # Keep the option and its value together, so the value is not read as a branch.

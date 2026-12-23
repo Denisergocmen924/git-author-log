@@ -46,6 +46,8 @@ check "normal git log uses the committer date" "D C" \
 check "--since uses the author date" "D" "$(messages --since='2026-12-18 00:00')"
 check "it does not stop at an old commit (C)" "D B" "$(messages --since='2026-12-10 00:00')"
 check "--until uses the author date" "C A" "$(messages --until='2026-12-10 00:00')"
+check "--after uses the author date" "D" "$(messages --after='2026-12-18 00:00')"
+check "--before uses the author date" "C A" "$(messages --before='2026-12-10 00:00')"
 check "--since and --until work together" "C B" \
   "$(messages --since='2026-12-03 00:00' --until='2026-12-18 00:00')"
 check "no match gives empty output" "" "$(messages --since='2026-12-25 00:00')"
@@ -53,9 +55,17 @@ check "no dates shows everything" "D C B A" "$(messages)"
 
 git switch -q -c other HEAD~3
 commit  E         2026-12-22   2026-12-22
+# HEAD is "other" here (E A), so C can only come from --branches.
+check "--branches does not show a branch tip outside the dates" "C A" \
+  "$(messages --until='2026-12-10 00:00' --branches)"
 git switch -q main
 check "a branch name works" "E" "$(messages --since='2026-12-18 00:00' other)"
 check "--all looks at every branch" "E D" "$(messages --since='2026-12-18 00:00' --all)"
+
+# The tag is on E, so it can only find E and A.
+git tag v1 other
+check "--tags does not show a tag outside the dates" "A" \
+  "$(messages --until='2026-12-10 00:00' --tags)"
 
 if git author-log --since 2>/dev/null; then code=0; else code=$?; fi
 check "--since without a date gives an error" "1" "$code"
