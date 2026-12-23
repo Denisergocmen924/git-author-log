@@ -6,6 +6,8 @@ A small Git command that works like `git log --since / --until`, but it uses the
 git author-log --since="2026-12-01 00:00" --until="2026-12-15 00:00" --oneline
 ```
 
+`--after` and `--before` also work. They mean the same as `--since` and `--until`, like in `git log`.
+
 ## Why I made this
 
 I am learning Git step by step. One day I was reading my commit history with `--since` and `--until`, and I noticed something: Git always used the committer date. I wanted to search by the author date.
@@ -107,6 +109,7 @@ The most important test is commit `C`. It has an old author date but a new commi
 - **Wrong dates give no error.** Git reads a word like `banana` as "now".
 - **The order is the normal `git log` order.** Commits are not sorted by author date.
 - **No `--graph` and no file paths.** `--graph` does not work together with `--no-walk`.
+- **`--first-parent` and `--not` have no effect.** To leave out the commits of a branch, use a range. Ranges like `main..dev` work.
 - **A value after a space works only for some options.** These options can take their value as the next argument: `-n`, `-S`, `-G`, `--max-count`, `--skip`, `--author`, `--committer`, `--grep`, `--format`, `--date` and `--diff-filter`. For other options, write the value without a space, for example `--encoding=UTF-8`.
 
 ## What I learned
